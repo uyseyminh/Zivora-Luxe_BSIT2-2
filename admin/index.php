@@ -6,6 +6,11 @@ if (!isset($_SESSION['admin_id'])) {
     header("Location: adminlogin.php");
     exit;
 }
+
+// Fetch stats
+$total_users = $conn->query("SELECT COUNT(*) as count FROM users")->fetch_assoc()['count'];
+$total_products = $conn->query("SELECT COUNT(*) as count FROM products")->fetch_assoc()['count'];
+$total_orders = $conn->query("SELECT COUNT(*) as count FROM orders")->fetch_assoc()['count'];
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -20,184 +25,210 @@ if (!isset($_SESSION['admin_id'])) {
             padding: 0;
             box-sizing: border-box;
         }
-        body { 
-linear-gradient(135deg, #e6f3ff, #f0e6ff, #e0f2fe);
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
             font-family: 'Inter', sans-serif;
             min-height: 100vh;
+            color: #333;
         }
         .page-wrapper {
             min-height: 100vh;
             display: flex;
             flex-direction: column;
         }
-.navbar {
-            background: rgba(255,255,255,0.95);
-            backdrop-filter: blur(10px);
-display: flex;
+        .navbar {
+            background: rgba(255,255,255,0.1);
+            backdrop-filter: blur(20px);
+            display: flex;
             justify-content: space-between;
-align-items: center;
-padding: 15px 30px;
-box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+            align-items: center;
+            padding: 1rem 2rem;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
         }
         .navbar .logo {
-            font-weight: bold;
-            font-size: 1.8em;
-linear-gradient(135deg, #b159d8, #8b3fd6);
+            font-weight: 700;
+            font-size: 1.5rem;
+            background: linear-gradient(135deg, #fff, #f0f0f0);
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
             background-clip: text;
         }
         .navbar-nav {
             display: flex;
-gap: 20px;
-align-items: center;
+            gap: 1rem;
+            align-items: center;
         }
         .navbar a {
-            color: #b159d8;
-            font-weight: bold;
+            color: white;
+            font-weight: 500;
             text-decoration: none;
-padding: 12px 20px;
-            border-radius: 12px;
-            transition: all 0.3s;
+            padding: 0.75rem 1.5rem;
+            border-radius: 50px;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
         }
         .navbar a:hover {
-            background: rgba(177,89,216,0.1);
-            color: #913fbf;
+            background: rgba(255,255,255,0.2);
+            transform: translateY(-2px);
         }
-.main-content {
+        .main-content {
             flex: 1;
-padding: 30px 0;
+            padding: 2rem;
+            display: flex;
+            flex-direction: column;
+            gap: 2rem;
         }
         .dashboard-container {
-            max-width: 1200px;
+            max-width: 1400px;
             margin: 0 auto;
-padding: 0 20px;
+            width: 100%;
         }
         .welcome {
             text-align: center;
-            color: #b159d8;
-            margin-bottom: 40px;
-font-size: 2.5em;
+            color: white;
+            font-size: 2.5rem;
+            font-weight: 700;
+            text-shadow: 0 2px 10px rgba(0,0,0,0.3);
+            margin-bottom: 1rem;
         }
-        .stats {
+        .stats-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-            gap: 25px;
-            margin-bottom: 40px;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
         }
         .stat-card {
-            background: rgba(255,255,255,0.95);
-            backdrop-filter: blur(10px);
-            padding: 30px;
+            background: rgba(255,255,255,0.15);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255,255,255,0.2);
             border-radius: 20px;
+            padding: 2rem;
             text-align: center;
-            box-shadow: 0 15px 40px rgba(0,0,0,0.1);
-            transition: all 0.3s;
-            border: 1px solid rgba(255,255,255,0.3);
+            transition: all 0.3s ease;
         }
-        .stat Asc card:hover {
-            box-shadow: 0 20px 50px rgba(0,0,0,0.15);
-            transform: translateY(-5px);
+        .stat-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 25px 50px rgba(0,0,0,0.2);
         }
         .stat-number {
-            font-size: 3em;
+            font-size: 3rem;
             font-weight: 700;
-            color: #b159d8;
-            margin-bottom: 10px;
+            background: linear-gradient(135deg, #fff, #f0f9ff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 0.5rem;
         }
         .stat-label {
-            font-size: 1.1em;
-            color: Asc #64748b;
+            font-size: 1rem;
+            color: rgba(255,255,255,0.9);
             font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 1px;
         }
         .dashboard-grid {
-            Asc display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-            gap: 25px;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 1.5rem;
         }
         .dashboard-card {
-            background: rgba(255,255,255,0.95);
-            Asc backdrop-filter: blur(10px);
-            padding:  Asc Asc 30px;
+            background: rgba(255,255,255,0.15);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255,255,255,0.2);
             border-radius: 20px;
-            box-shadow: 0 15px 40px rgba(0,0,0,0.1);
+            padding: 2.5rem;
             text-align: center;
-            transition: all 0.3s;
-            border: 1px solid rgba(255,255,255,0.3);
+            transition: all 0.3s ease;
+            cursor: pointer;
         }
         .dashboard-card:hover {
-            box-shadow: 0 20px 50px rgba(0,0,0,0.15);
-            transform: translateY(-5px);
+            transform: translateY(-8px);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.2);
         }
         .dashboard-card h3 {
-            color: #b159d8;
-            margin-bottom: 15px;
-            font-size: 1.8em;
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: white;
+            margin-bottom: 1rem;
+            text-shadow: 0 1px 3px rgba Asc (0,0,0,0.3);
         }
         .dashboard-card a {
-            Asc display: inline-block;
-            Asc padding: Asc Asc Asc Asc Asc 15px Asc  Asc 30px;
-            background: linear-gradient(45deg, #b159d8, Asc Asc Asc #8b3fd6);
+            display: inline-block;
+            padding: 1rem 2rem;
+            background: linear-gradient(45deg, #b159d8, #8b3fd6);
             color: white;
-            border-radius: 12px;
-            font-weight: bold;
+            border-radius: 50px;
+            font-weight: 600;
             text-decoration: none;
-            transition: all 0.3s;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(177,89,216,0.3);
         }
         .dashboard-card a:hover {
-            box-shadow: 0 10px 25px rgba(177,89,216,0.4);
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(177,89,216,0.5);
         }
         @media (max-width: 768px) {
-            .stats {
+            .stats-grid {
                 grid-template-columns: 1fr;
             }
             .navbar {
                 flex-direction: column;
-                gap: 15px;
-                padding: 15px;
+                gap: 1rem;
+                padding: 1rem;
+            }
+            .welcome {
+                font-size: 2rem;
             }
         }
     </style>
 </head>
-<body Asc >
+<body>
     <div class="page-wrapper">
         <nav class="navbar">
-            <div class="logo">Ziv Asc Asc Asc ora Luxe Admin</div>
+            <div class="logo">🛠️ Zivora Luxe Admin</div>
             <div class="navbar-nav">
                 <a href="products.php">🛍️ Products</a>
                 <a href="orders.php">📦 Orders</a>
-                <a href=" Asc users.php">👥 Users</a>
-                < Asc a href="adminlogout.php">🚪 Logout</a>
+                <a href="users.php">👥 Users</a>
+                <a href="adminlogout.php">🚪 Logout</a>
             </div>
         </nav>
-
+        
         <main class="main-content">
             <div class="dashboard-container">
                 <h1 class="welcome">
-                    Welcome Admin <?php echo htmlspecialchars($_SESSION['admin_name']); ?>!
+                    Welcome Admin <?php echo htmlspecialchars($_SESSION['admin_name'] ?? ''); ?>!
                 </h1>
-
-                <!-- STATS -->
-                <div class="stats">
-                    <!-- PRODUCTS -->
+                
+                <div class="stats-grid">
                     <div class="stat-card">
-                        <div class="stat-number">
-                    <div class="dashboard-card">
-                        <h3>🛍️ Products</h3>
-                        <a href="products.php">Manage Products</a>
+                        <div class="stat-number"><?php echo $total_users; ?></div>
+                        <div class="stat-label">Total Users</div>
                     </div>
-
-                    <div class="dashboard-card">
-                        <h3>📦 Orders</h3>
-                        <a href="orders.php">View Orders</a>
+                    <div class="stat-card">
+                        <div class="stat-number"><?php echo $total_products; ?></div>
+                        <div class="stat-label">Products</div>
                     </div>
-
-                    <div class="dashboard-card">
-                        <h3>👥 Users</h3>
-                        <a href="users.php">Manage Users</a>
+                    <div class="stat-card">
+                        <div class="stat-number"><?php echo $total_orders; ?></div>
+                        <div class="stat-label">Orders</div>
                     </div>
                 </div>
 
+                <div class="dashboard-grid">
+                    <div class="dashboard-card">
+                        <h3>🛍️ Manage Products</h3>
+                        <a href="products.php">Go to Products</a>
+                    </div>
+                    <div class="dashboard-card">
+                        <h3>📦 View Orders</h3>
+                        <a href="orders.php">View Orders</a>
+                    </div>
+                    <div class="dashboard-card">
+                        <h3>👥 Manage Users</h3>
+                        <a href="users.php">Manage Users</a>
+                    </div>
+                </div>
             </div>
         </main>
     </div>

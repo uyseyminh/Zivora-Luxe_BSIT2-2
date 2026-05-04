@@ -52,8 +52,9 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST' && isset($_POST['add_product'])) {
                 $target_path = $upload_dir . $image_name;
                 
                 if (move_uploaded_file($image['tmp_name'], $target_path)) {
-                    $stmt = $conn->prepare("INSERT INTO products (product_name, description, product_price, product_image) VALUES (?, ?, ?, ?)");
-                    $stmt->bind_param("ssds", $name, $description, $price, $image_name);
+                    $category = trim($_POST['category']);
+                    $stmt = $conn->prepare("INSERT INTO products (product_name, description, product_price, product_image, category) VALUES (?, ?, ?, ?, ?)");
+                    $stmt->bind_param("ssdss", $name, $description, $price, $image_name, $category);
                     if ($stmt->execute()) {
                         $message = 'Product added successfully!';
                         $_POST = array(); // Clear form
@@ -358,6 +359,18 @@ while ($row = $result->fetch_assoc()) {
                                 <input type="text" name="name" placeholder="e.g. Luxury Leather Bag" required maxlength="100">
                             </div>
                             <div class="form-group">
+                                <label>Category *</label>
+                                <select name="category" required>
+                                    <option value="">Select Category</option>
+                                    <option value="bags">👜 Bags</option>
+                                    <option value="wallets">💳 Wallets</option>
+                                    <option value="shoes">👠 Shoes</option>
+                                    <option value="gowns">👗 Gowns</option>
+                                    <option value="watches">⌚ Watches</option>
+                                    <option value="other">➕ Other</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
                                 <label>Price (₱) *</label>
                                 <input type="number" name="price" step="0.01" min="0.01" placeholder="999.99" required>
                             </div>
@@ -392,7 +405,8 @@ while ($row = $result->fetch_assoc()) {
                             <thead>
                                 <tr>
                                     <th>Preview</th>
-                                    <th>Name</th>
+                                <th>Name</th>
+                                    <th>Category</th>
                                     <th>Price</th>
                                     <th>Description</th>
                                     <th>Added</th>
@@ -410,6 +424,20 @@ while ($row = $result->fetch_assoc()) {
                                     </td>
                                     <td>
                                         <div style="font-weight: 600; color: #1e293b;"><?php echo htmlspecialchars($product['product_name']); ?></div>
+                                    </td>
+                                    <td>
+                                        <?php 
+                                        $cat_badges = [
+                                            'bags' => '👜 Bags',
+                                            'wallets' => '💳 Wallets',
+                                            'shoes' => '👠 Shoes',
+                                            'gowns' => '👗 Gowns',
+                                            'watches' => '⌚ Watches',
+                                            'other' => '➕ Other'
+                                        ];
+                                        $badge = $cat_badges[$product['category']] ?? $product['category'] ?? 'Uncategorized';
+                                        echo '<span style="background: #e5e7eb; color: #374151; padding: 4px 12px; border-radius: 20px; font-size: 12px; font-weight: 500;">' . htmlspecialchars($badge) . '</span>';
+                                        ?>
                                     </td>
                                     <td><span class="price-badge">₱<?php echo number_format($product['product_price'], 2); ?></span></td>
                                     <td>

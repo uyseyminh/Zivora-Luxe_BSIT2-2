@@ -37,12 +37,14 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST' && isset($_POST['update'])) {
 // Fetch product details if cart is not empty
 $cart_products = [];
 if (!empty($_SESSION['cart'])) {
-    $ids = array_keys($_SESSION['cart']);
-$placeholders = implode(',', array_fill(0, count($ids), '?'));
-    $stmt = $pdo->prepare("SELECT * FROM products WHERE id IN ($placeholders)");
-    $stmt->execute($ids);
-
-    $cart_products = $stmt->fetchAll();
+$ids_str = implode(',', array_map(function($id) use ($conn) { return $conn->real_escape_string($id); }, array_keys($_SESSION['cart'])));
+    if ($ids_str) {
+        $stmt = $conn->prepare("SELECT * FROM products WHERE id IN ($ids_str)");
+        $stmt->execute();
+        $cart_products = $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
+    } else {
+        $cart_products = [];
+    }
 }
 ?>
 <!DOCTYPE html>

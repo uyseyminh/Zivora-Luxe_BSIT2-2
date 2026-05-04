@@ -8,12 +8,21 @@ if (!isset($_SESSION['user_id'])) {
     exit;
 }
 
-// Category filter - SQL injection safe
-$category = isset($_GET['category']) ? trim($_GET['category']) : 'all';
-if ($category !== 'all') {
-    $search_term = '%' . strtolower($category) . '%';
-    $stmt = $conn->prepare("SELECT * FROM products WHERE LOWER(product_name) LIKE ? ORDER BY id DESC");
-    $stmt->bind_param("s", $search_term);
+// Category filter - exact match using category column
+$category_map = [
+    'bag' => 'bags',
+    'wallet' => 'wallets',
+    'shoes' => 'shoes',
+    'dress' => 'gowns',
+    'watch' => 'watches'
+];
+
+$category = isset($_GET['category']) ? trim(strtolower($_GET['category'])) : 'all';
+$db_category = $category_map[$category] ?? $category;
+
+if ($db_category !== 'all' && isset($category_map[$category])) {
+    $stmt = $conn->prepare("SELECT * FROM products WHERE category = ? ORDER BY id DESC");
+    $stmt->bind_param("s", $db_category);
     $stmt->execute();
     $result = $stmt->get_result();
     $products = $result->fetch_all(MYSQLI_ASSOC);
@@ -230,7 +239,8 @@ html, body {
                 <a href="?category=bag" style="background: linear-gradient(45deg, #667eea, #764ba2); color: white;">👜 Bags</a>
                 <a href="?category=wallet" style="background: linear-gradient(45deg, #f093fb, #f5576c); color: white;">💳 Wallets</a>
                 <a href="?category=shoes" style="background: linear-gradient(45deg, #43e97b, #38f9d7); color: white;">👠 Shoes</a>
-                <a href="?category=dress" style="background: linear-gradient(45deg, #fa709a, #fee140); color: white;">👗 Dresses</a>
+                <a href="?category=dress" style="background: linear-gradient(45deg, #fa709a, #fee140); color: white;">👗 Gowns</a>
+                <a href="?category=watch" style="background: linear-gradient(45deg, #ff6b6b, #ffd93d); color: white;">⌚ Watches</a>
             </aside>
 
             <div class="container">

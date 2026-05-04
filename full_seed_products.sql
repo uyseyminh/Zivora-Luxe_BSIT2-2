@@ -1,6 +1,8 @@
 -- Zivora Luxe - 10 Luxury Products PER Category (70+ Total)
 USE zivoraonlinesellingweb;
 
+-- Note: Updated for category column. Images should match uploads/products/ hashes or update accordingly.
+
 -- BAGS (10)
 INSERT INTO products (product_name, product_price, product_image, created_at) VALUES
 ('Chanel Classic Flap Bag 👜', 125000.00, 'chanel_flap.jpg', NOW()),

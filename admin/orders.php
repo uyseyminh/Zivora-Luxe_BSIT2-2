@@ -13,7 +13,7 @@ $sql = "
     SELECT 
         o.id, o.user_id, o.product_id, o.quantity, o.total, o.price, o.created_at, 
         u.name AS username, 
-        p.name AS product_name
+        p.product_name AS product_name
     FROM orders o
     LEFT JOIN users u ON o.user_id = u.id
     LEFT JOIN products p ON o.product_id = p.id

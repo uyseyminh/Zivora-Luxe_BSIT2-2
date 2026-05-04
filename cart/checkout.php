@@ -15,11 +15,14 @@ if (empty($_SESSION['cart'])) {
 }
 
 // Fetch products in cart
-$ids = array_keys($_SESSION['cart']);
-$placeholders = implode(',', array_fill(0, count($ids), '?'));
-$stmt = $pdo->prepare("SELECT * FROM products WHERE id IN ($placeholders)");
-$stmt->execute($ids);
-$cart_products = $stmt->fetchAll();
+$ids_str = implode(',', array_map(function($id) use ($conn) { return $conn->real_escape_string($id); }, array_keys($_SESSION['cart'])));
+if ($ids_str) {
+    $stmt = $conn->prepare("SELECT * FROM products WHERE id IN ($ids_str)");
+    $stmt->execute();
+    $cart_products = $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
+} else {
+    $cart_products = [];
+}
 
 // Calculate total
 $total = 0;
@@ -42,16 +45,20 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
     } else {
         $user_id = $_SESSION['user_id'];
         // Insert into orders table
-        $stmt = $pdo->prepare("INSERT INTO orders (user_id, total) VALUES (?,?)");
-        if ($stmt->execute([$user_id, $total])) {
-            $order_id = $pdo->lastInsertId();
+        $stmt = $conn->prepare("INSERT INTO orders (user_id, total) VALUES (?,?)");
+        $stmt->bind_param("sd", $user_id, $total);
+        if ($stmt->execute()) {
+            $order_id = $conn->insert_id;
             
-            // Optional: insert order items
-            foreach ($cart_products as $p) {
-                $qty = $_SESSION['cart'][$p['id']];
-                $stmt = $pdo->prepare("INSERT INTO order_items (order_id, product_id, quantity, price) VALUES (?,?,?,?)");
-                $stmt->execute([$order_id, $p['id'], $qty, $p['product_price']]);
-            }
+            // Optional: insert order items (skipped - table missing)
+            // foreach ($cart_products as $p) {
+            //     $qty = $_SESSION['cart'][$p['id']];
+            //     $stmt2 = $conn->prepare("INSERT INTO order_items (order_id, product_id, quantity, price) VALUES (?,?,?,?)");
+            //     $stmt2->bind_param("iiid", $order_id, $p['id'], $qty, $p['product_price']);
+            //     $stmt2->execute();
+            //     $stmt2->close();
+            // }
+            $stmt->close();
             
             // Clear cart
             $_SESSION['cart'] = [];

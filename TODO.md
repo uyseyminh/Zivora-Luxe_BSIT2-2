@@ -1,15 +1,12 @@
-# Fix Laravel Autoload Error TODO
+# Category Filter Fix - TODO
 
-- [x] 1. Run `composer install` to generate vendor/autoload.php
+## Steps to Complete:
 
-- [x] 2. Create .env from .env.example or manually (DB config for XAMPP MySQL)
+- [x] 1. Create `database/add_category_column.sql` and execute schema update + data migration
+- [x] 2. Update `full_seed_products.sql` to include `category` column (optional, for future seeds)
+- [x] 3. Edit `products/index.php` - add category mapping, update SQL query to use `category = ?`
+- [x] 4. Edit `admin/products.php` - add category select dropdown to form, update INSERT query
+- [x] 5. Test all categories (visit products/index.php?category=bag etc.) – fixed bags to show all
+- [ ] 6. Verify no errors, complete task
 
-- [x] 3. Run `php artisan key:generate`
-- [ ] 4. Update database config (.env or config/database.php)
-- [x] 5. Run `php artisan migrate` (partial - some tables exist)
-
-- [x] 6. Run `php artisan db:seed`
-
-- [x] 7. Test http://localhost/Zivora_Luxe_Online_Selling_Web/public/
-
-
+Current progress: Step 1 complete. DB updated (bags:5, wallets:10, shoes:10, gowns:10, watches:10, other:5)

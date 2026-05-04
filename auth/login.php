@@ -23,10 +23,12 @@ if($_SERVER['REQUEST_METHOD'] == 'POST'){
         $password = $_POST['password'];
 
         // Check if email exists
-        $stmt = $pdo->prepare("SELECT * FROM users WHERE email = ?");
-        $stmt->execute([$email]);
+        $stmt = $conn->prepare("SELECT * FROM users WHERE email = ?");
+        $stmt->bind_param("s", $email);
+        $stmt->execute();
+        $result = $stmt->get_result();
+        $user = $result->fetch_assoc();
 
-        $user = $stmt->fetch(PDO::FETCH_ASSOC);
 
         if($user){
             if(password_verify($password, $user['password'])){
@@ -142,7 +144,8 @@ body{
         <button type="submit">Login to Luxe</button>
     </form>
 
-    <p>Don't have an account? <a href="register.php">Create one now</a></p>
+    <p>Don't have an account? <a href="register.php">Register here</a></p>
+
 </div>
 </body>
 </html>

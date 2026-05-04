@@ -28,15 +28,21 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
         } elseif (strlen($password) < 6) {
             $message = "Password must be at least 6 characters.";
         } else {
-            $stmt = $pdo->prepare("SELECT * FROM users WHERE email=?");
-            $stmt->execute([$email]);
+$stmt = $conn->prepare("SELECT * FROM users WHERE email=?");
+$stmt->bind_param("s", $email);
+$stmt->execute();
 
-            if ($stmt->rowCount() > 0) {
+
+            $result = $stmt->get_result();
+            if ($result->num_rows > 0) {
                 $message = "Email already registered.";
             } else {
                 $hash = password_hash($password, PASSWORD_DEFAULT);
-                $stmt = $pdo->prepare("INSERT INTO users (name,email,password) VALUES (?,?,?)");
-                if ($stmt->execute([$name,$email,$hash])) {
+                $stmt = $conn->prepare("INSERT INTO users (name,email,password) VALUES (?,?,?)");
+                $stmt->bind_param("sss", $name, $email, $hash);
+                if ($stmt->execute()) {
+
+
                     header("Location: login.php?registered=1");
                     exit;
                 } else {
